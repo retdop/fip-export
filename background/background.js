@@ -204,28 +204,24 @@ async function getValidAccessToken() {
 
 async function spotifyFetch(endpoint, options = {}) {
   const accessToken = await getValidAccessToken();
-  const response = await fetch(`https://api.spotify.com/v1${endpoint}`, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-      ...options.headers
-    }
-  });
+  const headers = { Authorization: `Bearer ${accessToken}` };
+  // Only set Content-Type for requests with a body
+  if (options.body) {
+    headers["Content-Type"] = "application/json";
+  }
+  Object.assign(headers, options.headers || {});
+
+  const fetchOpts = { ...options, headers };
+  const response = await fetch(`https://api.spotify.com/v1${endpoint}`, fetchOpts);
 
   if (response.status === 401) {
     // Token expired mid-request, try refresh once
     const newToken = (await refreshAccessToken()).accessToken;
-    const retryResponse = await fetch(`https://api.spotify.com/v1${endpoint}`, {
-      ...options,
-      headers: {
-        Authorization: `Bearer ${newToken}`,
-        "Content-Type": "application/json",
-        ...options.headers
-      }
-    });
+    headers.Authorization = `Bearer ${newToken}`;
+    const retryResponse = await fetch(`https://api.spotify.com/v1${endpoint}`, { ...options, headers });
     if (!retryResponse.ok) {
-      throw new Error(`Spotify API error: ${retryResponse.status}`);
+      const errData = await retryResponse.json().catch(() => ({}));
+      throw new Error(`Spotify API error: ${errData.error?.message || retryResponse.statusText}`);
     }
     if (retryResponse.status === 204) return null;
     return retryResponse.json();
@@ -236,8 +232,8 @@ async function spotifyFetch(endpoint, options = {}) {
     throw new Error(`Spotify API error: ${errorData.error?.message || response.statusText}`);
   }
 
-  if (response.status === 204) return null;
-  return response.json();
+  if (response.status === 200) return response.json();
+  return null;
 }
 
 async function searchTrack(artist, title) {
@@ -247,9 +243,8 @@ async function searchTrack(artist, title) {
 }
 
 async function saveTrack(trackId) {
-  await spotifyFetch("/me/tracks", {
-    method: "PUT",
-    body: JSON.stringify({ ids: [trackId] })
+  await spotifyFetch(`/me/tracks?ids=${encodeURIComponent(trackId)}`, {
+    method: "PUT"
   });
 }
 

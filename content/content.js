@@ -52,21 +52,84 @@
     ]
   };
 
-  function detectStation() {
+  // Map audio stream URL identifiers to station IDs
+  const STREAM_TO_STATION = {
+    fiprock: { id: 64, name: "FIP Rock" },
+    fipjazz: { id: 65, name: "FIP Jazz" },
+    fipgroove: { id: 66, name: "FIP Groove" },
+    fippop: { id: 67, name: "FIP Pop" },
+    fipelectro: { id: 68, name: "FIP Electro" },
+    fipmonde: { id: 69, name: "FIP Monde" },
+    fipreggae: { id: 70, name: "FIP Reggae" },
+    fipmetal: { id: 71, name: "FIP Metal" },
+    fiphiphop: { id: 74, name: "FIP Hip-Hop" },
+    fipsacrefrancais: { id: 78, name: "FIP Sacre francais" },
+    fip: { id: 7, name: "FIP" },
+    franceinter: { id: 1, name: "France Inter" },
+    franceinfo: { id: 2, name: "franceinfo" },
+    francemusique: { id: 5, name: "France Musique" },
+    franceculture: { id: 6, name: "France Culture" },
+    mouv: { id: 75, name: "Mouv'" }
+  };
+
+  function detectStationFromAudio() {
+    // Check all audio and video elements for their source URL
+    // Stream URLs look like: icecast.radiofrance.fr/fipelectro-hifi.aac
+    // or: stream.radiofrance.fr/fipelectro/fipelectro_hifi.m3u8
+    const mediaElements = document.querySelectorAll("audio, video");
+    for (const el of mediaElements) {
+      const src = (el.src || el.currentSrc || "").toLowerCase();
+      if (!src) continue;
+      const match = detectStationFromStreamUrl(src);
+      if (match) return match;
+    }
+
+    // Also check <source> elements inside audio/video
+    const sourceElements = document.querySelectorAll("audio source, video source");
+    for (const el of sourceElements) {
+      const src = (el.src || "").toLowerCase();
+      if (!src) continue;
+      const match = detectStationFromStreamUrl(src);
+      if (match) return match;
+    }
+
+    return null;
+  }
+
+  function detectStationFromStreamUrl(src) {
+    if (!src.includes("radiofrance.fr") && !src.includes("fipradio.fr")) {
+      return null;
+    }
+    // Extract station identifier from URLs like:
+    //   icecast.radiofrance.fr/fipelectro-hifi.aac
+    //   stream.radiofrance.fr/fipelectro/fipelectro_hifi.m3u8
+    //   direct.fipradio.fr/live/fip-webradioX.mp3
+    // Check longest matches first (fipelectro before fip)
+    const sortedKeys = Object.keys(STREAM_TO_STATION)
+      .sort((a, b) => b.length - a.length);
+    for (const key of sortedKeys) {
+      if (src.includes(key)) {
+        return STREAM_TO_STATION[key];
+      }
+    }
+    return null;
+  }
+
+  function detectStationFromUrl() {
     const url = window.location.href.toLowerCase();
     const hostname = window.location.hostname.toLowerCase();
 
     if (hostname.includes("fip.fr") || url.includes("/fip")) {
-      // Check for sub-stations
-      if (url.includes("rock")) return { id: 64, name: "FIP Rock" };
-      if (url.includes("jazz")) return { id: 65, name: "FIP Jazz" };
-      if (url.includes("groove")) return { id: 66, name: "FIP Groove" };
-      if (url.includes("pop")) return { id: 67, name: "FIP Pop" };
-      if (url.includes("electro")) return { id: 68, name: "FIP Electro" };
-      if (url.includes("monde")) return { id: 69, name: "FIP Monde" };
-      if (url.includes("reggae")) return { id: 70, name: "FIP Reggae" };
-      if (url.includes("metal")) return { id: 71, name: "FIP Metal" };
-      if (url.includes("hip-hop") || url.includes("hiphop")) return { id: 74, name: "FIP Hip-Hop" };
+      // Check for sub-station pages via URL path
+      if (url.includes("radio-rock") || url.includes("fip-rock")) return { id: 64, name: "FIP Rock" };
+      if (url.includes("radio-jazz") || url.includes("fip-jazz")) return { id: 65, name: "FIP Jazz" };
+      if (url.includes("radio-groove") || url.includes("fip-groove")) return { id: 66, name: "FIP Groove" };
+      if (url.includes("radio-pop") || url.includes("fip-pop")) return { id: 67, name: "FIP Pop" };
+      if (url.includes("radio-electro") || url.includes("fip-electro")) return { id: 68, name: "FIP Electro" };
+      if (url.includes("radio-monde") || url.includes("fip-monde")) return { id: 69, name: "FIP Monde" };
+      if (url.includes("radio-reggae") || url.includes("fip-reggae")) return { id: 70, name: "FIP Reggae" };
+      if (url.includes("radio-metal") || url.includes("fip-metal")) return { id: 71, name: "FIP Metal" };
+      if (url.includes("radio-hip-hop") || url.includes("fip-hiphop") || url.includes("hip-hop")) return { id: 74, name: "FIP Hip-Hop" };
       return { id: 7, name: "FIP" };
     }
     if (url.includes("franceinter")) return { id: 1, name: "France Inter" };
@@ -75,6 +138,13 @@
     if (url.includes("franceculture")) return { id: 6, name: "France Culture" };
 
     return { id: 7, name: "FIP" };
+  }
+
+  function detectStation() {
+    // Priority: audio stream URL > page URL
+    // The audio stream is the most reliable source because a user on /fip
+    // may actually be listening to a different webradio (e.g. FIP Electro)
+    return detectStationFromAudio() || detectStationFromUrl();
   }
 
   function queryFirst(selectorList) {
