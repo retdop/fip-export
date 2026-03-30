@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <h1>FIP Export</h1>
+    <div class="header-actions">
+      <button id="refresh-btn" class="icon-btn" title="Refresh">&#x21bb;</button>
+      <button id="options-btn" class="icon-btn" title="Settings">&#x2699;</button>
+    </div>
+  </div>
+
+  <!-- Current Track -->
+  <div class="section">
+    <div class="section-label">Now Playing</div>
+    <div id="track-section">
+      <div id="track-loading" class="loading"><span class="spinner"></span></div>
+      <div id="track-content" class="track-info hidden"></div>
+      <div id="no-track" class="no-track hidden">No track detected. Open a Radio France station page or wait for the next song.</div>
+    </div>
+  </div>
+
+  <!-- Spotify Auth Section -->
+  <div id="spotify-auth-section" class="section hidden">
+    <div class="section-label">Spotify</div>
+    <div id="spotify-login" class="login-prompt hidden">
+      <p>Connect your Spotify account to save tracks</p>
+      <button id="login-btn" class="btn btn-spotify">Connect Spotify</button>
+    </div>
+    <div id="spotify-user" class="hidden" style="display:flex; align-items:center; justify-content:space-between;">
+      <span id="user-name" style="font-size:13px; color:#1ed760;"></span>
+      <button id="logout-btn" class="btn btn-danger btn-sm">Disconnect</button>
+    </div>
+    <div id="no-client-id" class="login-prompt hidden">
+      <p>Please configure your Spotify Client ID in the extension settings first.</p>
+      <button id="open-options-btn" class="btn btn-secondary btn-sm">Open Settings</button>
+    </div>
+  </div>
+
+  <!-- Spotify Match -->
+  <div id="match-section" class="section hidden">
+    <div class="section-label">Spotify Match</div>
+    <div id="match-loading" class="loading hidden"><span class="spinner"></span> Searching...</div>
+    <div id="match-content" class="hidden">
+      <div class="spotify-match">
+        <img id="match-cover" src="" alt="">
+        <div class="spotify-match-details">
+          <div id="match-title" class="spotify-match-title"></div>
+          <div id="match-artist" class="spotify-match-artist"></div>
+          <div id="match-album" class="spotify-match-album"></div>
+        </div>
+      </div>
+      <div class="match-selector">
+        <button id="match-prev" class="match-nav-btn" disabled>&lsaquo;</button>
+        <span id="match-counter" class="match-counter"></span>
+        <button id="match-next" class="match-nav-btn" disabled>&rsaquo;</button>
+      </div>
+    </div>
+    <div id="no-match" class="no-track hidden">No matching track found on Spotify.</div>
+  </div>
+
+  <!-- Actions -->
+  <div id="actions-section" class="section hidden">
+    <div class="section-label">Actions</div>
+    <div class="actions">
+      <button id="save-btn" class="btn btn-save" disabled>
+        <span id="save-icon">&#x2661;</span> Save to Library
+      </button>
+      <div class="playlist-row">
+        <select id="playlist-select" class="playlist-select" disabled>
+          <option value="">Select a playlist...</option>
+        </select>
+        <button id="add-playlist-btn" class="btn btn-secondary btn-sm btn-add-playlist" disabled>Add</button>
+      </div>
+    </div>
+    <div id="action-status" class="status hidden"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <a id="footer-options" href="#">Settings</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FIP Export - Settings</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 560px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 24px;
+      color: #e94560;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #7a7a8a;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: #16213e;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #1ed760;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #b0b0c0;
+      margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      background: #2a2a3e;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #e0e0e0;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #1ed760;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #1ed760;
+      color: #000;
+    }
+    .btn-primary:hover { background: #1fdf64; }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: #e0e0e0;
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-left: 8px;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    .status {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+    .status-success { background: rgba(30,215,96,0.15); color: #1ed760; display: block; }
+    .status-error { background: rgba(233,69,96,0.15); color: #e94560; display: block; }
+    .instructions {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #8a8a9a;
+    }
+    .instructions ol {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+    .instructions li { margin-bottom: 8px; }
+    .instructions code {
+      background: #2a2a3e;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #e94560;
+      word-break: break-all;
+    }
+    .redirect-uri {
+      margin-top: 12px;
+      background: #2a2a3e;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #1ed760;
+      word-break: break-all;
+      cursor: pointer;
+      position: relative;
+    }
+    .redirect-uri:hover::after {
+      content: "Click to copy";
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: #7a7a8a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>FIP Export to Spotify</h1>
+    <p class="subtitle">Configure your Spotify integration</p>
+
+    <div class="card">
+      <h2>Spotify Client ID</h2>
+      <label for="client-id">Your Spotify Application Client ID</label>
+      <input type="text" id="client-id" placeholder="e.g. a1b2c3d4e5f6...">
+      <div>
+        <button id="save-btn" class="btn btn-primary">Save</button>
+        <button id="clear-btn" class="btn btn-secondary">Clear</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Setup Instructions</h2>
+      <div class="instructions">
+        <ol>
+          <li>Go to the <a href="https://developer.spotify.com/dashboard" target="_blank" style="color: #1ed760;">Spotify Developer Dashboard</a></li>
+          <li>Click <strong>Create App</strong></li>
+          <li>Fill in the app name (e.g. "FIP Export") and description</li>
+          <li>Set the <strong>Redirect URI</strong> to the value shown below</li>
+          <li>Under <strong>Which API/SDKs are you planning to use?</strong>, select <strong>Web API</strong></li>
+          <li>Save the app, then copy the <strong>Client ID</strong> and paste it above</li>
+        </ol>
+        <label style="margin-top: 16px;">Redirect URI (click to copy):</label>
+        <div id="redirect-uri" class="redirect-uri">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

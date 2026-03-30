@@ -1,0 +1,53 @@
+{
+  "manifest_version": 2,
+  "name": "FIP Export to Spotify",
+  "version": "1.0.0",
+  "description": "Export the currently playing track on Radio France (FIP, France Inter, France Musique...) to your Spotify library or playlists.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  },
+  "permissions": [
+    "storage",
+    "identity",
+    "activeTab",
+    "tabs",
+    "*://*.radiofrance.fr/*",
+    "*://*.fip.fr/*",
+    "*://api.radiofrance.fr/*",
+    "*://accounts.spotify.com/*",
+    "*://api.spotify.com/*"
+  ],
+  "background": {
+    "scripts": ["background/background.js"],
+    "persistent": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.radiofrance.fr/*",
+        "*://*.fip.fr/*"
+      ],
+      "js": ["content/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_action": {
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
+    },
+    "default_popup": "popup/popup.html",
+    "default_title": "FIP Export to Spotify"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "fip-export@radiofrance-spotify",
+      "strict_min_version": "109.0"
+    }
+  }
+}
